@@ -25,7 +25,6 @@
   --button-hover-bg: #f6f1e6;
   --button-hover-shadow: rgba(107, 100, 89, 0.22);
   --focus-ring: rgba(143, 135, 123, 0.2);
-  --flag-outline: rgba(0, 0, 0, 0.15);
   --legend-ink: #273342;
   --series-ink: #243243;
   --label-divider: rgba(80, 80, 80, 0.15);
@@ -73,7 +72,6 @@
   --button-hover-bg: #2c353f;
   --button-hover-shadow: rgba(0, 0, 0, 0.45);
   --focus-ring: rgba(166, 176, 187, 0.35);
-  --flag-outline: rgba(255, 255, 255, 0.25);
   --legend-ink: #d5dce4;
   --series-ink: #e0e6ec;
   --label-divider: rgba(255, 255, 255, 0.14);
@@ -179,10 +177,17 @@ body {
 }
 
 .language-toggle .flag {
-  width: 2rem;
-  height: 1.2rem;
+  width: 1.6rem;
+  height: auto;
   border-radius: 2px;
-  box-shadow: 0 0 0 1px var(--flag-outline);
+}
+
+.language-toggle .flag-de {
+  aspect-ratio: 5 / 3;
+}
+
+.language-toggle .flag-uk {
+  aspect-ratio: 2 / 1;
 }
 
 .language-toggle .flag-uk,
