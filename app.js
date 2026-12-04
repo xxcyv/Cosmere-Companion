@@ -7,6 +7,7 @@ const clearFocusBtn = document.getElementById("clear-focus");
 const germanModeToggle = document.getElementById("german-mode");
 const themeToggle = document.getElementById("theme-mode");
 const THEME_STORAGE_KEY = "cosmere-companion-theme";
+const LANGUAGE_STORAGE_KEY = "cosmere-companion-language";
 const INTERACTIVE_ELEMENTS_SELECTOR = "button, input, select, textarea";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ROW_KEY_SEPARATOR = "|||";
@@ -104,7 +105,7 @@ const state = {
   focusId: null,
   linkMode: LINK_MODE_ALL,
   bookMode: BOOK_MODE_ALL,
-  isGerman: false,
+  isGerman: loadStoredLanguage() === "de",
   isDark: loadStoredTheme() === "dark",
 };
 
@@ -257,6 +258,14 @@ function loadStoredTheme() {
   }
 }
 
+function loadStoredLanguage() {
+  try {
+    return localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function applyTheme() {
   // Applies the theme class and the localized tooltip/label of the theme toggle.
   const text = getCopy();
@@ -299,6 +308,11 @@ async function init() {
       state.isGerman = !state.isGerman;
       applyLanguage(graph);
       render(graph);
+      try {
+        localStorage.setItem(LANGUAGE_STORAGE_KEY, state.isGerman ? "de" : "en");
+      } catch {
+        // Storage may be unavailable; the language still applies for this session.
+      }
     });
 
     themeToggle.addEventListener("click", () => {
