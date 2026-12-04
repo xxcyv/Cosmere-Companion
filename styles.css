@@ -25,7 +25,6 @@
   --button-hover-bg: #f6f1e6;
   --button-hover-shadow: rgba(107, 100, 89, 0.22);
   --focus-ring: rgba(143, 135, 123, 0.2);
-  --legend-ink: #273342;
   --series-ink: #243243;
   --label-divider: rgba(80, 80, 80, 0.15);
   --series-label-bg: rgba(47, 56, 68, 0.09);
@@ -72,7 +71,6 @@
   --button-hover-bg: #2c353f;
   --button-hover-shadow: rgba(0, 0, 0, 0.45);
   --focus-ring: rgba(166, 176, 187, 0.35);
-  --legend-ink: #d5dce4;
   --series-ink: #e0e6ec;
   --label-divider: rgba(255, 255, 255, 0.14);
   --series-label-bg: rgba(255, 255, 255, 0.08);
@@ -271,8 +269,8 @@ body.german-mode .legend-line-styles .legend-item {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.82rem;
-  color: var(--legend-ink);
+  font-size: 0.76rem;
+  color: var(--muted);
 }
 
 .legend-arcanum-note {
@@ -283,6 +281,13 @@ body.german-mode .legend-line-styles .legend-item {
   margin: 0;
   font-size: 0.76rem;
   color: var(--muted);
+}
+
+:root.dark-mode .legend-block h2,
+:root.dark-mode .legend-block h3,
+:root.dark-mode .legend-item,
+:root.dark-mode .legend-note {
+  color: #c9d1da;
 }
 
 .legend-line {
