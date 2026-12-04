@@ -331,7 +331,21 @@ function setupDragToPan(container) {
     range.selectNodeContents(titleEl);
     const selection = window.getSelection();
     selection.addRange(range);
-    navigator.clipboard.writeText(selection.toString()).catch(() => document.execCommand("copy"));
+    // Copy the title lines without the superscript marker (the selection still highlights it).
+    const copyText = Array.from(titleEl.querySelectorAll(".book-title-line"))
+      .map((lineEl) => Array.from(lineEl.childNodes)
+        .filter((node) => !(node.nodeType === Node.ELEMENT_NODE && node.classList.contains("book-title-marker")))
+        .map((node) => node.textContent)
+        .join(""))
+      .join("\n");
+    navigator.clipboard.writeText(copyText).catch(() => {
+      const onCopy = (copyEvent) => {
+        copyEvent.clipboardData.setData("text/plain", copyText);
+        copyEvent.preventDefault();
+      };
+      document.addEventListener("copy", onCopy, { once: true });
+      document.execCommand("copy");
+    });
   });
 
   container.addEventListener("pointermove", (event) => {
