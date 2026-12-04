@@ -83,6 +83,7 @@ Format filters:
 ### 8. Localization (EN/DE mode)
 
 - Switch language with the flag button in the header (English is the default; the button shows a German flag in English mode and a UK flag in German mode).
+- Switch between light and dark mode with the button to the left of the flag button (moon icon in light mode, sun icon in dark mode, with tooltips in both languages). The choice is independent of the language and is remembered in the browser.
 - UI labels, legend text, series/setting labels, and format labels are localized.
 - German title behavior:
   - Uses `germanTitles` if available

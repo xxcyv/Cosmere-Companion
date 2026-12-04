@@ -5,6 +5,8 @@ const linkModeFilter = document.getElementById("filter-link-mode");
 const bookModeFilter = document.getElementById("filter-book-mode");
 const clearFocusBtn = document.getElementById("clear-focus");
 const germanModeToggle = document.getElementById("german-mode");
+const themeToggle = document.getElementById("theme-mode");
+const THEME_STORAGE_KEY = "cosmere-companion-theme";
 const INTERACTIVE_ELEMENTS_SELECTOR = "button, input, select, textarea";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ROW_KEY_SEPARATOR = "|||";
@@ -22,7 +24,7 @@ const FORMAT_NOVEL = "Novel";
 const FORMAT_NOVELLA = "Novella";
 const FORMAT_SHORT_STORY = "Short Story";
 const FORMAT_GRAPHIC_NOVEL = "Graphic Novel";
-const FALLBACK_ROW_BAND_COLOR = "rgba(160, 160, 160, 0.12)";
+const FALLBACK_ROW_BAND_COLOR = "var(--band-fallback)";
 
 // Centralized references for translatable UI text nodes.
 const uiRefs = {
@@ -103,6 +105,7 @@ const state = {
   linkMode: LINK_MODE_ALL,
   bookMode: BOOK_MODE_ALL,
   isGerman: false,
+  isDark: loadStoredTheme() === "dark",
 };
 
 // Tracks books selected via right-click for next-read filtering.
@@ -116,6 +119,8 @@ const copy = {
     appTitle: "Cosmere Reading Order Companion",
     appSubtitle: "Which book should you read next?",
     germanModeLabel: "Switch to German",
+    darkModeLabel: "Switch to dark mode",
+    lightModeLabel: "Switch to light mode",
     legendLineStylesTitle: "Line Styles and Meaning",
     requiredLabel: "Required:",
     requiredText: "Must read to understand the story.",
@@ -175,6 +180,8 @@ const copy = {
     appTitle: "Kosmeer Lesereihenfolge-Ratgeber",
     appSubtitle: "Welches Buch solltest du als Nächstes lesen?",
     germanModeLabel: "Zu Englisch wechseln",
+    darkModeLabel: "Zum dunklen Modus wechseln",
+    lightModeLabel: "Zum hellen Modus wechseln",
     legendLineStylesTitle: "Linienstile und Bedeutung",
     requiredLabel: "Pflicht:",
     requiredText: "Muss gelesen werden, um die Geschichte zu verstehen.",
@@ -230,17 +237,36 @@ const copy = {
   },
 };
 
-// Palette used to color series row bands.
+// Palette used to color series row bands; values are CSS variables defined per theme in styles.css.
 const SERIES_COLOR_POOL = [
-  "rgba(145, 120, 196, 0.17)",
-  "rgba(122, 185, 255, 0.16)",
-  "rgba(255, 194, 110, 0.17)",
-  "rgba(130, 204, 126, 0.18)",
-  "rgba(111, 188, 166, 0.18)",
-  "rgba(175, 204, 117, 0.17)",
-  "rgba(237, 163, 110, 0.18)",
-  "rgba(171, 158, 230, 0.16)",
+  "var(--band-0)",
+  "var(--band-1)",
+  "var(--band-2)",
+  "var(--band-3)",
+  "var(--band-4)",
+  "var(--band-5)",
+  "var(--band-6)",
+  "var(--band-7)",
 ];
+
+function loadStoredTheme() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function applyTheme() {
+  // Applies the theme class and the localized tooltip/label of the theme toggle.
+  const text = getCopy();
+  const label = state.isDark ? text.lightModeLabel : text.darkModeLabel;
+  document.documentElement.classList.toggle("dark-mode", state.isDark);
+  themeToggle.setAttribute("aria-label", label);
+  themeToggle.title = label;
+}
+
+applyTheme();
 
 init();
 
@@ -273,6 +299,16 @@ async function init() {
       state.isGerman = !state.isGerman;
       applyLanguage(graph);
       render(graph);
+    });
+
+    themeToggle.addEventListener("click", () => {
+      state.isDark = !state.isDark;
+      applyTheme();
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, state.isDark ? "dark" : "light");
+      } catch {
+        // Storage may be unavailable; the theme still applies for this session.
+      }
     });
 
     window.addEventListener("resize", () => redrawEdges(graph));
@@ -396,7 +432,7 @@ function showLoadError(error) {
   // Displays a visible error when data cannot be loaded.
   const message = document.createElement("div");
   message.style.padding = "1rem";
-  message.style.color = "#8a1f1f";
+  message.style.color = "var(--error)";
   message.style.fontWeight = "600";
   message.textContent = `Could not load book data. ${error.message}`;
   board.replaceChildren(message);
@@ -411,6 +447,7 @@ function applyLanguage(graph) {
   document.body.classList.toggle("german-mode", state.isGerman);
   germanModeToggle.setAttribute("aria-label", text.germanModeLabel);
   germanModeToggle.title = text.germanModeLabel;
+  applyTheme();
 
   for (const [element, key] of TEXT_BINDINGS) {
     if (element) {
@@ -866,7 +903,6 @@ function createArrowsLayer() {
   marker.setAttribute("orient", "auto-start-reverse");
   const tip = document.createElementNS(SVG_NS, "path");
   tip.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
-  tip.setAttribute("fill", "#2f3844");
   marker.append(tip);
   defs.append(marker);
   layer.append(defs);
