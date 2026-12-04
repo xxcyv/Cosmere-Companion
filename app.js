@@ -28,7 +28,6 @@ const FALLBACK_ROW_BAND_COLOR = "rgba(160, 160, 160, 0.12)";
 const uiRefs = {
   appTitle: document.getElementById("app-title"),
   appSubtitle: document.getElementById("app-subtitle"),
-  germanModeLabel: document.getElementById("german-mode-label"),
   legendLineStylesTitle: document.getElementById("legend-line-styles-title"),
   legendRequiredLabel: document.getElementById("legend-required-label"),
   legendRequiredText: document.getElementById("legend-required-text"),
@@ -64,7 +63,6 @@ const uiRefs = {
 const TEXT_BINDINGS = [
   [uiRefs.appTitle, "appTitle"],
   [uiRefs.appSubtitle, "appSubtitle"],
-  [uiRefs.germanModeLabel, "germanModeLabel"],
   [uiRefs.legendLineStylesTitle, "legendLineStylesTitle"],
   [uiRefs.legendRequiredLabel, "requiredLabel"],
   [uiRefs.legendRequiredText, "requiredText"],
@@ -117,7 +115,7 @@ const copy = {
     pageTitle: "Cosmere Companion",
     appTitle: "Cosmere Reading Order Companion",
     appSubtitle: "Which book should you read next?",
-    germanModeLabel: "German mode",
+    germanModeLabel: "Switch to German",
     legendLineStylesTitle: "Line Styles and Meaning",
     requiredLabel: "Required:",
     requiredText: "Must read to understand the story.",
@@ -136,7 +134,7 @@ const copy = {
     copyTitle: "Copying Titles",
     copyText: "Alt+Click: Copies the selected book title to the clipboard.",
     panTitle: "Moving the Diagram",
-    panText: "Drag the diagram with the cursor to move it sideways.",
+    panText: "You can move the diagram sideways by dragging it with the cursor.",
     filterLinkLabel: "Link display",
     filterLinkAll: "All link types",
     filterLinkRequired: "Show only required links",
@@ -176,7 +174,7 @@ const copy = {
     pageTitle: "Kosmeer Ratgeber",
     appTitle: "Kosmeer Lesereihenfolge-Ratgeber",
     appSubtitle: "Welches Buch solltest du als Nächstes lesen?",
-    germanModeLabel: "Deutscher Modus",
+    germanModeLabel: "Zu Englisch wechseln",
     legendLineStylesTitle: "Linienstile und Bedeutung",
     requiredLabel: "Pflicht:",
     requiredText: "Muss gelesen werden, um die Geschichte zu verstehen.",
@@ -195,7 +193,7 @@ const copy = {
     copyTitle: "Titel kopieren",
     copyText: "Alt+Klick: Kopiert den ausgewählten Buchtitel in die Zwischenablage.",
     panTitle: "Diagramm verschieben",
-    panText: "Ziehe das Diagramm mit dem Cursor, um es seitwärts zu bewegen.",
+    panText: "Du kannst das Diagramm seitlich verschieben, indem du es mit dem Cursor ziehst.",
     filterLinkLabel: "Verknüpfungen",
     filterLinkAll: "Alle Verknüpfungstypen",
     filterLinkRequired: "Nur Pflicht-Verknüpfungen anzeigen",
@@ -271,8 +269,8 @@ async function init() {
       updateVisibility(graph);
     });
 
-    germanModeToggle.addEventListener("change", () => {
-      state.isGerman = germanModeToggle.checked;
+    germanModeToggle.addEventListener("click", () => {
+      state.isGerman = !state.isGerman;
       applyLanguage(graph);
       render(graph);
     });
@@ -397,6 +395,8 @@ function applyLanguage(graph) {
   document.documentElement.lang = text.lang;
   document.title = text.pageTitle;
   document.body.classList.toggle("german-mode", state.isGerman);
+  germanModeToggle.setAttribute("aria-label", text.germanModeLabel);
+  germanModeToggle.title = text.germanModeLabel;
 
   for (const [element, key] of TEXT_BINDINGS) {
     if (element) {

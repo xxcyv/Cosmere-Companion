@@ -82,7 +82,7 @@ Format filters:
 
 ### 8. Localization (EN/DE mode)
 
-- Toggle German mode from the header.
+- Switch language with the flag button in the header (English is the default; the button shows a German flag in English mode and a UK flag in German mode).
 - UI labels, legend text, series/setting labels, and format labels are localized.
 - German title behavior:
   - Uses `germanTitles` if available
