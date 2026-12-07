@@ -87,7 +87,7 @@ Format filters:
 - UI labels, legend text, series/setting labels, and format labels are localized.
 - German title behavior:
   - Uses `germanTitles` if available
-  - Falls back to original title with `*` marker if unavailable
+  - Falls back to original title with a superscript `E` marker if unavailable
 
 ### 9. Legend and guidance
 

@@ -1,3 +1,10 @@
+/*
+ * Styles for the Cosmere Reading Order Companion.
+ * Defines light/dark theme variables, the page chrome (header, legend, filters)
+ * and the board: row bands, book boxes and dependency edges.
+ */
+
+/* Light theme and layout sizes; app.js reads the --box-*, --*-gap and --*-col-w values. */
 :root {
   --bg: #f9f6ef;
   --surface: #fffdf8;
@@ -42,6 +49,7 @@
   --accent-shadow: rgba(200, 87, 42, 0.2);
   --error: #8a1f1f;
 
+  /* Series band colors (picked by index in SERIES_COLOR_POOL). */
   --band-0: rgba(145, 120, 196, 0.17);
   --band-1: rgba(122, 185, 255, 0.16);
   --band-2: rgba(255, 194, 110, 0.17);
@@ -53,6 +61,7 @@
   --band-fallback: rgba(160, 160, 160, 0.12);
 }
 
+/* Dark theme: overrides only the variables that differ, applied via the class set by applyTheme(). */
 :root.dark-mode {
   color-scheme: dark;
   --bg: #12161b;
@@ -99,6 +108,7 @@
   --band-fallback: rgba(160, 160, 160, 0.2);
 }
 
+/* Global reset and page background. */
 * {
   box-sizing: border-box;
 }
@@ -113,6 +123,7 @@ body {
     var(--bg);
 }
 
+/* Header with title and the theme/language toggle buttons. */
 .topbar {
   padding: 1rem 1.2rem 0.4rem;
 }
@@ -165,6 +176,7 @@ body {
   height: 1.2rem;
 }
 
+/* Show only the icon for the opposite mode: moon in light mode, sun in dark mode. */
 .theme-toggle .theme-icon-sun,
 :root.dark-mode .theme-toggle .theme-icon-moon {
   display: none;
@@ -188,6 +200,7 @@ body {
   aspect-ratio: 2 / 1;
 }
 
+/* Show the flag of the language to switch to: German flag in English mode, UK flag in German mode. */
 .language-toggle .flag-uk,
 body.german-mode .language-toggle .flag-de {
   display: none;
@@ -197,10 +210,12 @@ body.german-mode .language-toggle .flag-uk {
   display: block;
 }
 
+/* Toggled from app.js to hide the Arcanum and German legend notes. */
 .hidden {
   display: none;
 }
 
+/* Filter bar below the legend. */
 .controls {
   display: flex;
   flex-wrap: wrap;
@@ -209,6 +224,7 @@ body.german-mode .language-toggle .flag-uk {
   align-items: center;
 }
 
+/* Legend cards: line styles, controls help and the contextual notes. */
 .legend {
   display: flex;
   flex-wrap: wrap;
@@ -244,12 +260,14 @@ body.german-mode .language-toggle .flag-uk {
   gap: 0.5rem 0.8rem;
 }
 
+/* Stacks the line-style legend rows vertically. */
 .legend-line-styles .legend-items {
   display: grid;
   gap: 0.4rem;
   max-width: 560px;
 }
 
+/* Fixed three-column grid for the line-style legend rows. */
 .legend-line-styles .legend-item {
   display: grid;
   grid-template-columns: 36px 112px minmax(0, 1fr);
@@ -261,6 +279,7 @@ body.german-mode .language-toggle .flag-uk {
   min-width: 0;
 }
 
+/* German labels are longer, so the label column is wider. */
 body.german-mode .legend-line-styles .legend-item {
   grid-template-columns: 36px 128px minmax(0, 1fr);
 }
@@ -283,6 +302,7 @@ body.german-mode .legend-line-styles .legend-item {
   color: var(--muted);
 }
 
+/* Dark mode: lighter legend text for better contrast than the muted default. */
 :root.dark-mode .legend-block h2,
 :root.dark-mode .legend-block h3,
 :root.dark-mode .legend-item,
@@ -290,6 +310,7 @@ body.german-mode .legend-line-styles .legend-item {
   color: #c9d1da;
 }
 
+/* Legend line samples mirror the edge styles drawn on the board (solid, dashed, dotted). */
 .legend-line {
   width: 36px;
   border-top: 2px solid var(--line);
@@ -301,10 +322,10 @@ body.german-mode .legend-line-styles .legend-item {
 
 .legend-line.nice-to-have {
   border-top-style: dotted;
-  border-top-width: 2px;
   border-top-color: var(--line-nice);
 }
 
+/* Filter dropdowns and the clear button share the rounded pill look. */
 .control {
   display: inline-flex;
   gap: 0.45rem;
@@ -344,6 +365,7 @@ body.german-mode .legend-line-styles .legend-item {
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
+/* The board: a scrollable grid that app.js fills with three stacked layers. */
 .board-wrap {
   padding: 0 1rem 1rem;
 }
@@ -367,6 +389,7 @@ body.german-mode .legend-line-styles .legend-item {
   cursor: text;
 }
 
+/* Dragging state set by setupDragToPan(). */
 .board.dragging {
   cursor: grabbing;
 }
@@ -375,6 +398,7 @@ body.is-panning {
   user-select: none;
 }
 
+/* One colored band per series/setting row, with a dashed separator below it. */
 .row-band {
   position: relative;
 }
@@ -394,6 +418,7 @@ body.is-panning {
   border-bottom: 0;
 }
 
+/* Sticky label that stays visible while the board scrolls horizontally. */
 .row-band .row-label {
   position: sticky;
   left: 0;
@@ -408,6 +433,7 @@ body.is-panning {
   font-size: 0.82rem;
 }
 
+/* Series cell of a row label. */
 .row-label-series {
   display: inline-flex;
   align-items: center;
@@ -438,6 +464,7 @@ body.is-panning {
   font-size: 0.82rem;
 }
 
+/* Layers share the full board grid; stacking order is bands, arrows, then books. */
 .books-layer,
 .arrows-layer,
 .bands-layer {
@@ -456,6 +483,7 @@ body.is-panning {
   overflow: visible;
 }
 
+/* Book box (a button created from the template in index.html). */
 .book {
   width: var(--box-w);
   height: var(--box-h);
@@ -496,6 +524,7 @@ body.is-panning {
   color: var(--book-muted);
 }
 
+/* Taller box for books with several German titles. */
 .book.book-multi-title {
   min-height: var(--box-h-expanded);
   gap: 4px;
@@ -508,12 +537,12 @@ body.is-panning {
 
 .book .meta {
   display: block;
-  margin-top: 0;
   line-height: 1.1;
   font-size: 0.72rem;
   color: var(--book-muted);
 }
 
+/* Highlight for books selected by left- or right-click. */
 .book.selected {
   border-color: var(--accent);
   border-width: 2px;
@@ -522,10 +551,12 @@ body.is-panning {
   transform: translateY(-1px);
 }
 
+/* Books filtered out by the current selection or format filter. */
 .faded {
   opacity: 0.16;
 }
 
+/* Dependency arrows; the type class selects the line style (solid, dashed, dotted). */
 .edge {
   fill: none;
   stroke: var(--line);
@@ -548,10 +579,7 @@ body.is-panning {
   fill: var(--line);
 }
 
-.edge.faded {
-  opacity: 0.12;
-}
-
+/* Compact layout for narrow screens: smaller boxes, gaps and label columns. */
 @media (max-width: 900px) {
   :root {
     --box-w: 146px;

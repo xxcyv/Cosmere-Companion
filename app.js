@@ -1,3 +1,7 @@
+// Main script of the Cosmere Reading Order Companion.
+// Turns the book dataset (window.BOOK_DATA) into a dependency graph, lays it out on a grid,
+// draws it as boxes plus SVG arrows, and handles filters, selection, language and theme.
+
 // Cache key DOM elements once for faster access.
 const board = document.getElementById("board");
 const template = document.getElementById("book-template");
@@ -6,21 +10,28 @@ const bookModeFilter = document.getElementById("filter-book-mode");
 const clearFocusBtn = document.getElementById("clear-focus");
 const germanModeToggle = document.getElementById("german-mode");
 const themeToggle = document.getElementById("theme-mode");
+// localStorage keys for persisted preferences.
 const THEME_STORAGE_KEY = "cosmere-companion-theme";
 const LANGUAGE_STORAGE_KEY = "cosmere-companion-language";
+// Elements that must keep their own pointer behavior and never start a drag-pan.
 const INTERACTIVE_ELEMENTS_SELECTOR = "button, input, select, textarea";
 const SVG_NS = "http://www.w3.org/2000/svg";
+// Joins series and setting into a row key; chosen so it cannot occur in real names.
 const ROW_KEY_SEPARATOR = "|||";
+// Edge types as used in the dataset.
 const LINK_TYPE_REQUIRED = "required";
 const LINK_TYPE_RECOMMENDED = "recommended";
 const LINK_TYPE_NICE_TO_HAVE = "nice_to_have";
+// Values of the "Link display" filter.
 const LINK_MODE_ALL = "all";
 const LINK_MODE_REQUIRED = "required";
 const LINK_MODE_REQUIRED_RECOMMENDED = "required_recommended";
 const LINK_MODE_NICE_TO_HAVE = "nice_to_have";
+// Values of the "Book display" filter.
 const BOOK_MODE_ALL = "all";
 const BOOK_MODE_NOVELS = "novels";
 const BOOK_MODE_NOVELLAS = "novellas";
+// Book formats as used in the dataset.
 const FORMAT_NOVEL = "Novel";
 const FORMAT_NOVELLA = "Novella";
 const FORMAT_SHORT_STORY = "Short Story";
@@ -105,8 +116,8 @@ const state = {
   focusId: null,
   linkMode: LINK_MODE_ALL,
   bookMode: BOOK_MODE_ALL,
-  isGerman: loadStoredLanguage() === "de",
-  isDark: loadStoredTheme() === "dark",
+  isGerman: readStorage(LANGUAGE_STORAGE_KEY) === "de",
+  isDark: readStorage(THEME_STORAGE_KEY) === "dark",
 };
 
 // Tracks books selected via right-click for next-read filtering.
@@ -165,11 +176,12 @@ const copy = {
     settings: {
       Scadrial: "Scadrial",
       Roshar: "Roshar",
-      Elantris: "Elantris",
+      Sel: "Sel",
       Nalthis: "Nalthis",
       Taldain: "Taldain",
       Canticle: "Canticle",
       Lumar: "Lumar",
+      Miral: "Miral",
       Komashi: "Komashi",
       Threnody: "Threnody",
       "First of the Sun": "First of the Sun",
@@ -226,11 +238,12 @@ const copy = {
     settings: {
       Scadrial: "Scadrial",
       Roshar: "Roschar",
-      Elantris: "Elantris",
+      Sel: "Sel",
       Nalthis: "Nalthis",
       Taldain: "Taldain",
       Canticle: "Canticle",
       Lumar: "Lumar",
+      Miral: "Miral",
       Komashi: "Komashi",
       Threnody: "Threnody",
       "First of the Sun": "First of the Sun",
@@ -250,19 +263,21 @@ const SERIES_COLOR_POOL = [
   "var(--band-7)",
 ];
 
-function loadStoredTheme() {
+function readStorage(key) {
+  // Reads a localStorage value, returning null when storage is unavailable (e.g. blocked by the browser).
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function loadStoredLanguage() {
+function writeStorage(key, value) {
+  // Writes a localStorage value and silently ignores storage errors.
   try {
-    return localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    localStorage.setItem(key, value);
   } catch {
-    return null;
+    // Storage may be unavailable; the setting still applies for this session.
   }
 }
 
@@ -275,6 +290,7 @@ function applyTheme() {
   themeToggle.title = label;
 }
 
+// Apply the stored theme immediately, then start the app.
 applyTheme();
 
 init();
@@ -288,6 +304,7 @@ async function init() {
     render(graph);
     setupDragToPan(board);
 
+    // Filters and the clear button only update visibility; no re-layout is needed.
     linkModeFilter.addEventListener("change", () => {
       state.linkMode = linkModeFilter.value;
       updateVisibility(graph);
@@ -304,27 +321,21 @@ async function init() {
       updateVisibility(graph);
     });
 
+    // A language change alters titles and label widths, so the board is rebuilt.
     germanModeToggle.addEventListener("click", () => {
       state.isGerman = !state.isGerman;
       applyLanguage(graph);
       render(graph);
-      try {
-        localStorage.setItem(LANGUAGE_STORAGE_KEY, state.isGerman ? "de" : "en");
-      } catch {
-        // Storage may be unavailable; the language still applies for this session.
-      }
+      writeStorage(LANGUAGE_STORAGE_KEY, state.isGerman ? "de" : "en");
     });
 
     themeToggle.addEventListener("click", () => {
       state.isDark = !state.isDark;
       applyTheme();
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, state.isDark ? "dark" : "light");
-      } catch {
-        // Storage may be unavailable; the theme still applies for this session.
-      }
+      writeStorage(THEME_STORAGE_KEY, state.isDark ? "dark" : "light");
     });
 
+    // Arrow coordinates come from measured element rects, so they must be recomputed on resize.
     window.addEventListener("resize", () => redrawEdges(graph));
   } catch (error) {
     showLoadError(error);
@@ -333,6 +344,7 @@ async function init() {
 
 function setupDragToPan(container) {
   // Enables click-and-drag panning on the board background.
+  // pointerDown: button held on the board; dragging: movement exceeded the click threshold.
   let pointerDown = false;
   let dragging = false;
   let startX = 0;
@@ -360,6 +372,7 @@ function setupDragToPan(container) {
       return;
     }
 
+    // Remember the pointer and scroll origin so moves can be applied as offsets.
     pointerDown = true;
     dragging = false;
     startX = event.clientX;
@@ -406,6 +419,7 @@ function setupDragToPan(container) {
     const deltaX = event.clientX - startX;
     const deltaY = event.clientY - startY;
 
+    // Ignore tiny movements so plain clicks are not treated as drags.
     if (!dragging && Math.abs(deltaX) < 3 && Math.abs(deltaY) < 3) {
       return;
     }
@@ -420,6 +434,7 @@ function setupDragToPan(container) {
   });
 
   const stopDragging = (event) => {
+    // Ends a pan gesture: releases pointer capture and resets drag state and cursor classes.
     if (pointerDown && container.hasPointerCapture(event.pointerId)) {
       container.releasePointerCapture(event.pointerId);
     }
@@ -484,9 +499,11 @@ function applyDynamicLabelColumnWidths(graph) {
   // Expands sticky label columns when translated labels need more space.
   const rootStyles = getComputedStyle(document.documentElement);
   const bodyStyles = getComputedStyle(document.body);
+  // CSS values are the minimum widths; the numbers are fallbacks if a variable is missing.
   const defaultSeriesWidth = parseInt(rootStyles.getPropertyValue("--series-col-w"), 10) || 92;
   const defaultSettingWidth = parseInt(rootStyles.getPropertyValue("--setting-col-w"), 10) || 98;
 
+  // Font sizes mirror the em-based sizes of .row-label-series and .row-label-setting in styles.css.
   const rootFontSize = parseFloat(rootStyles.fontSize) || 16;
   const seriesFontSize = rootFontSize * 0.74;
   const settingFontSize = rootFontSize * 0.82;
@@ -502,6 +519,7 @@ function applyDynamicLabelColumnWidths(graph) {
   const seriesLabels = Array.from(new Set(graph.rows.map((row) => getSeriesLabel(row.series))));
   const settingLabels = graph.rows.map((row) => getSettingLabel(row.setting));
 
+  // Horizontal cell padding added to the measured text width.
   const seriesPaddingPx = rootFontSize * 0.85;
   const settingPaddingPx = rootFontSize * 1.1;
   const finalSeriesWidth = Math.max(
@@ -513,6 +531,7 @@ function applyDynamicLabelColumnWidths(graph) {
     Math.ceil(longestWordWidth(settingLabels, settingFont) + settingPaddingPx),
   );
 
+  // Publish the widths as CSS variables so the grid and sticky labels pick them up.
   document.body.style.setProperty("--series-col-w", `${finalSeriesWidth}px`);
   document.body.style.setProperty("--setting-col-w", `${finalSettingWidth}px`);
   document.body.style.setProperty("--label-w", `${finalSeriesWidth + finalSettingWidth}px`);
@@ -520,6 +539,7 @@ function applyDynamicLabelColumnWidths(graph) {
 
 function measureTextWidth(text, font) {
   // Measures text width using a shared canvas context.
+  // The canvas is created lazily once and cached on the function object.
   const canvas = measureTextWidth._canvas || (measureTextWidth._canvas = document.createElement("canvas"));
   const context = canvas.getContext("2d");
   context.font = font;
@@ -568,6 +588,7 @@ function getRowKey(series, setting) {
 
 function getBookTitleDisplay(book) {
   // Builds title lines and annotation marker based on active language.
+  // English mode: original title, with an "AU" marker for Arcanum Unbounded entries.
   if (!state.isGerman) {
     return {
       lines: [book.title],
@@ -576,6 +597,7 @@ function getBookTitleDisplay(book) {
     };
   }
 
+  // German mode: use the German title(s), numbering them when there are several.
   const germanTitles = book.germanTitles || [];
   if (germanTitles.length > 0) {
     const lines = germanTitles.length > 1
@@ -589,6 +611,7 @@ function getBookTitleDisplay(book) {
     };
   }
 
+  // No German title: show the original with an "E" marker (not available in German).
   return {
     lines: [book.title],
     marker: "E",
@@ -598,10 +621,12 @@ function getBookTitleDisplay(book) {
 
 function createGraph(data) {
   // Builds graph structures and computed placement metadata.
+  // Copy the books so layout fields (col, row, ...) never mutate the source dataset.
   const books = data.books.map((book) => ({ ...book }));
   const booksById = new Map(books.map((book) => [book.id, book]));
   const edges = [];
 
+  // One edge per dependency; links to unknown books are skipped and a missing type counts as required.
   for (const target of books) {
     for (const dep of target.dependencies) {
       if (!booksById.has(dep.id)) {
@@ -618,11 +643,13 @@ function createGraph(data) {
   // Edges in a stable order so redraws always paint in the same sequence.
   const drawOrderEdges = [...edges].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
 
+  // Layout pipeline: rows -> column/stack placement -> grid slots -> series colors.
   const rows = buildRows(books, data);
   const placement = placeBooks(books, edges, rows);
   const rowLayout = buildRowLayout(placement.rowSlotCounts);
   const seriesPalette = buildSeriesPalette(data, books);
 
+  // Store the computed position directly on each book for rendering.
   for (const book of books) {
     const pos = placement.positions.get(book.id);
     book.col = pos.col;
@@ -722,6 +749,7 @@ function placeBooks(books, edges, rows) {
   // Places books into columns/stacks while respecting dependencies.
   const booksById = new Map(books.map((book) => [book.id, book]));
   const rowIndexOf = (book) => rows.rowIndexByKey.get(getRowKey(book.series, book.setting));
+  // Adjacency and in-degree lookups used by the topological sort and column assignment.
   const incoming = new Map(books.map((b) => [b.id, []]));
   const outgoing = new Map(books.map((b) => [b.id, []]));
   const indegree = new Map(books.map((b) => [b.id, 0]));
@@ -732,6 +760,7 @@ function placeBooks(books, edges, rows) {
     indegree.set(edge.to, indegree.get(edge.to) + 1);
   }
 
+  // Books without prerequisites seed the queue.
   const zeroIndegreeIds = books
     .filter((b) => indegree.get(b.id) === 0)
     .map((b) => b.id)
@@ -754,6 +783,7 @@ function placeBooks(books, edges, rows) {
     const current = zeroIndegreeIds.shift();
     topologicalOrderIds.push(current);
 
+    // Release dependents whose prerequisites have all been placed.
     for (const nxt of outgoing.get(current)) {
       indegree.set(nxt, indegree.get(nxt) - 1);
       if (indegree.get(nxt) === 0) {
@@ -762,6 +792,7 @@ function placeBooks(books, edges, rows) {
     }
   }
 
+  // Placement results: positions per book, per-row format flags, per-row stack heights, and per-(row, column) cells.
   const positions = new Map();
   const rowFormatFlags = new Map(rows.rowItems.map((_, idx) => [idx, { hasNovel: false, hasNovella: false }]));
   const rowSlotCounts = Array.from({ length: rows.rowItems.length }, () => 0);
@@ -789,6 +820,7 @@ function placeBooks(books, edges, rows) {
       col = Math.max(col, positions.get(pre).col + 1);
     }
 
+    // Novella-like formats go to their own lane; everything else counts as novel.
     const formatKey = isNovellaLike(book.format) ? FORMAT_NOVELLA : FORMAT_NOVEL;
     const columnKey = `${row}:${col}`;
     if (!columnEntries.has(columnKey)) {
@@ -816,6 +848,7 @@ function placeBooks(books, edges, rows) {
   for (const entry of columnEntries.values()) {
     const formatFlags = rowFormatFlags.get(entry.row);
     const hasBothFormats = formatFlags.hasNovel && formatFlags.hasNovella;
+    // assign: gives consecutive stack slots to the ids and grows the row's slot count to fit.
     const assign = (ids, startStack) => {
       ids.forEach((bookId, index) => {
         const stack = startStack + index;
@@ -856,6 +889,7 @@ function placeBooks(books, edges, rows) {
 
 function render(graph) {
   // Renders row bands, books, and the SVG edge layer.
+  // Pixel sizes come from CSS variables so JS and styles stay in sync.
   const layoutStyles = getComputedStyle(document.body);
   const slotHeight = parseInt(layoutStyles.getPropertyValue("--box-h"), 10) +
     parseInt(layoutStyles.getPropertyValue("--row-gap"), 10);
@@ -870,6 +904,7 @@ function render(graph) {
 
   board.replaceChildren();
 
+  // Layers copy the grid template set above, so they are created only after it.
   // Three stacked layers share the board grid: row bands (back), SVG edges, then book boxes (front).
   const bandsLayer = createGridLayer("bands-layer");
   graph.rows.forEach((_, index) => bandsLayer.append(createRowBand(graph, index)));
@@ -886,6 +921,7 @@ function render(graph) {
 
   board.append(bandsLayer, arrowsLayer, booksLayer);
 
+  // Keep references on the graph so filters can update elements without re-rendering.
   graph._svg = arrowsLayer;
   graph._bookElements = bookElements;
   updateVisibility(graph);
@@ -906,6 +942,7 @@ function createArrowsLayer() {
   const layer = document.createElementNS(SVG_NS, "svg");
   layer.classList.add("arrows-layer");
 
+  // Defines the arrowhead once; every edge path references it via marker-end.
   const defs = document.createElementNS(SVG_NS, "defs");
   const marker = document.createElementNS(SVG_NS, "marker");
   marker.setAttribute("id", "arrowhead");
@@ -931,6 +968,7 @@ function createRowBand(graph, index) {
   // Consecutive rows of the same series only show the series name once.
   const isSeriesStart = !prevRow || prevRow.series !== rowMeta.series;
   const isSeriesEnd = !nextRow || nextRow.series !== rowMeta.series;
+  // Grid rows are 1-based; the band spans all slots of this row.
   const start = graph.rowLayout.rowStarts[index] + 1;
   const end = start + graph.rowLayout.rowSlotCounts[index];
 
@@ -945,6 +983,7 @@ function createRowBand(graph, index) {
   label.classList.toggle("series-start", isSeriesStart);
   label.classList.toggle("series-end", isSeriesEnd);
   label.classList.toggle("series-continue", !isSeriesStart);
+  // Labels come from trusted copy and are escaped anyway; the series cell stays empty for continuation rows.
   label.innerHTML = `<span class="row-label-series">${isSeriesStart ? escapeHtml(getSeriesLabel(rowMeta.series)) : ""}</span><span class="row-label-setting">${escapeHtml(getSettingLabel(rowMeta.setting))}</span>`;
   band.append(label);
   return band;
@@ -1007,6 +1046,7 @@ function buildRowSlotHeights(graph, slotHeight, expandedSlotHeight) {
 
 function updateVisibility(graph) {
   // Applies active filters and selection state to books and edges.
+  // Both selection modes narrow the visible set; a book must satisfy every active one.
   const relatedSet = state.focusId ? computeConnectedBooks(graph, state.focusId) : null;
   const directRelatedSet = rightClickSelectedIds.size > 0
     ? computeDirectlyConnectedBooks(graph, rightClickSelectedIds)
@@ -1021,6 +1061,7 @@ function updateVisibility(graph) {
     visibleBookMap.set(book.id, visible);
   }
 
+  // Fade hidden books, highlight selected ones, and expose the selection state to assistive tech.
   for (const [id, el] of graph._bookElements) {
     const isVisible = visibleBookMap.get(id);
     const isSelected = id === state.focusId || rightClickSelectedIds.has(id);
@@ -1039,20 +1080,24 @@ function redrawEdges(graph, visibleBookMap) {
     return;
   }
 
+  // Remove old edge paths but keep the shared <defs> with the arrowhead marker.
   while (svg.lastChild && svg.lastChild.nodeName !== "defs") {
     svg.removeChild(svg.lastChild);
   }
 
+  // Measure every box once; edge coordinates are derived from these rects.
   const boardRect = board.getBoundingClientRect();
   const rectsById = new Map();
   for (const [id, el] of graph._bookElements) {
     rectsById.set(id, el.getBoundingClientRect());
   }
 
+  // The SVG covers the full scrollable area so arrows stay aligned while panning.
   svg.setAttribute("width", `${board.scrollWidth}`);
   svg.setAttribute("height", `${board.scrollHeight}`);
   svg.setAttribute("viewBox", `0 0 ${board.scrollWidth} ${board.scrollHeight}`);
 
+  // Keep only edges that pass the link filter and (when a visibility map is given) connect two visible books.
   const visibleEdges = [];
 
   for (const edge of graph.drawOrderEdges) {
@@ -1100,11 +1145,13 @@ function redrawEdges(graph, visibleBookMap) {
   for (const item of visibleEdges) {
     const { edge, src, dst } = item;
 
+    // Convert viewport rects to board (SVG) coordinates: start at a box's right edge, end at the target's left edge.
     const x1 = src.right - boardRect.left + board.scrollLeft;
     const y1 = centerY(src) - boardRect.top + board.scrollTop + slotOffset(item.outIndex || 0, item.outTotal || 1);
     const x2 = dst.left - boardRect.left + board.scrollLeft;
     const y2 = centerY(dst) - boardRect.top + board.scrollTop + slotOffset(item.inIndex || 0, item.inTotal || 1);
 
+    // Cubic Bezier with horizontal tangents; control points are clamped so the curve never loops backwards.
     const dx = Math.max(24, x2 - x1);
     const laneOffset = item.lane * 12;
     let c1x = x1 + dx * 0.48 + laneOffset;
@@ -1114,6 +1161,7 @@ function redrawEdges(graph, visibleBookMap) {
     c2x = Math.max(c2x, x1 + 12);
 
     const path = document.createElementNS(SVG_NS, "path");
+    // The edge type doubles as a CSS class that selects the line style.
     path.classList.add("edge", edge.type);
     path.setAttribute("marker-end", "url(#arrowhead)");
     path.setAttribute("d", `M ${x1} ${y1} C ${c1x} ${y1}, ${c2x} ${y2}, ${x2} ${y2}`);
@@ -1158,6 +1206,7 @@ function getActiveEdges(graph) {
 
 function computeConnectedBooks(graph, startId) {
   // Returns the ancestor/descendant closure for a selected book, following only active edges.
+  // Adjacency sets in both directions; the closure of each side from the start book is combined below.
   const outgoing = new Map(graph.books.map((b) => [b.id, new Set()]));
   const incoming = new Map(graph.books.map((b) => [b.id, new Set()]));
 
@@ -1172,14 +1221,14 @@ function computeConnectedBooks(graph, startId) {
   return new Set([...ancestors, ...descendants]);
 }
 
-function computeDirectlyConnectedBooks(graph, selectedIds) {
+function computeDirectlyConnectedBooks(graph, selectedSet) {
   // Finds directly readable right-side books from right-click selections, following only active edges.
-  const selectedSet = selectedIds instanceof Set ? selectedIds : new Set(selectedIds);
   const related = new Set(selectedSet);
   const booksById = graph.booksById;
   const incomingByTarget = new Map();
   const rightSideCandidates = new Set();
 
+  // Index incoming edges per target and collect books that a selected book leads to on its right.
   for (const edge of getActiveEdges(graph)) {
     if (!incomingByTarget.has(edge.to)) {
       incomingByTarget.set(edge.to, []);
@@ -1210,6 +1259,7 @@ function computeDirectlyConnectedBooks(graph, selectedIds) {
     return !onlyUnselected || !selectedSet.has(edge.from);
   });
 
+  // A candidate is readable next if all its left-side prerequisites are already selected.
   for (const candidateId of rightSideCandidates) {
     const candidate = booksById.get(candidateId);
     if (candidate && !hasLeftDependency(candidate, true)) {
@@ -1229,6 +1279,7 @@ function computeDirectlyConnectedBooks(graph, selectedIds) {
 
 function collectReachable(adjMap, startId) {
   // Depth-first traversal helper returning all reachable node ids.
+  // Iterative DFS with an explicit stack; `seen` includes the start node itself.
   const seen = new Set([startId]);
   const stack = [startId];
 
@@ -1284,6 +1335,7 @@ function matchesLinkMode(type, mode) {
 
 function escapeHtml(value) {
   // Escapes text inserted into HTML strings.
+  // Escape the five HTML-significant characters; `&` first so later entities are not double-escaped.
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

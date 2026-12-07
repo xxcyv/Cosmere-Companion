@@ -1,4 +1,9 @@
 <!doctype html>
+<!--
+  Single-page shell of the Cosmere Reading Order Companion.
+  Static text here is English fallback copy; app.js fills in and translates it,
+  and renders the book board into #board using data/books-data.js.
+-->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -8,6 +13,7 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <!-- Title and the theme/language toggles (icons are inline SVG; CSS shows the matching one). -->
     <header class="topbar">
       <div class="topbar-row">
         <div>
@@ -15,37 +21,38 @@
           <p id="app-subtitle">Which book should you read next?</p>
         </div>
         <div class="topbar-actions">
-        <button type="button" class="theme-toggle" id="theme-mode" aria-label="Switch to dark mode" title="Switch to dark mode">
-          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor" />
-          </svg>
-          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.5" fill="currentColor" />
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
-          </svg>
-        </button>
-        <button type="button" class="language-toggle" id="german-mode" aria-label="Switch to German" title="Switch to German">
-          <svg class="flag flag-de" viewBox="0 0 5 3" aria-hidden="true">
-            <rect width="5" height="1" y="0" fill="#000" />
-            <rect width="5" height="1" y="1" fill="#dd0000" />
-            <rect width="5" height="1" y="2" fill="#ffce00" />
-          </svg>
-          <svg class="flag flag-uk" viewBox="0 0 60 30" aria-hidden="true">
-            <clipPath id="uk-clip"><path d="M0,0 v30 h60 v-30 z" /></clipPath>
-            <clipPath id="uk-diag"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath>
-            <g clip-path="url(#uk-clip)">
-              <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
-              <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
-              <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-diag)" stroke="#C8102E" stroke-width="4" />
-              <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
-              <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
-            </g>
-          </svg>
-        </button>
+          <button type="button" class="theme-toggle" id="theme-mode" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor" />
+            </svg>
+            <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" fill="currentColor" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+            </svg>
+          </button>
+          <button type="button" class="language-toggle" id="german-mode" aria-label="Switch to German" title="Switch to German">
+            <svg class="flag flag-de" viewBox="0 0 5 3" aria-hidden="true">
+              <rect width="5" height="1" y="0" fill="#000" />
+              <rect width="5" height="1" y="1" fill="#dd0000" />
+              <rect width="5" height="1" y="2" fill="#ffce00" />
+            </svg>
+            <svg class="flag flag-uk" viewBox="0 0 60 30" aria-hidden="true">
+              <clipPath id="uk-clip"><path d="M0,0 v30 h60 v-30 z" /></clipPath>
+              <clipPath id="uk-diag"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z" /></clipPath>
+              <g clip-path="url(#uk-clip)">
+                <path d="M0,0 v30 h60 v-30 z" fill="#012169" />
+                <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6" />
+                <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-diag)" stroke="#C8102E" stroke-width="4" />
+                <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10" />
+                <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6" />
+              </g>
+            </svg>
+          </button>
         </div>
       </div>
     </header>
 
+    <!-- Legend: line styles, usage controls, and notes shown depending on language. -->
     <section class="legend" aria-label="legend">
       <div class="legend-block legend-line-styles">
         <h2 id="legend-line-styles-title">Line Styles and Meaning</h2>
@@ -90,6 +97,7 @@
       </div>
     </section>
 
+    <!-- Filters; option values must match the LINK_MODE_* and BOOK_MODE_* constants in app.js. -->
     <section class="controls" aria-label="filters">
       <label class="control" for="filter-book-mode">
         <span id="filter-book-label">Book display</span>
@@ -110,14 +118,17 @@
       <button id="clear-focus" type="button">Clear selected book</button>
     </section>
 
+    <!-- Target container; app.js renders the row bands, arrows and book boxes here. -->
     <main class="board-wrap">
       <div id="board" class="board" aria-live="polite"></div>
     </main>
 
+    <!-- Cloned by app.js for every book. -->
     <template id="book-template">
       <button class="book" type="button"></button>
     </template>
 
+    <!-- The data script must load before app.js, which reads window.BOOK_DATA. -->
     <script src="data/books-data.js"></script>
     <script src="app.js" defer></script>
   </body>
