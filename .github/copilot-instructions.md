@@ -19,3 +19,8 @@ These rules apply to every code edit in this repository.
 ## Exclusions
 
 - Do not add or change comments in `data/books-data.js`.
+
+## Chat
+
+- At the end of every response to a prompt, add a short list of all files that were changed in that response.
+- Include only the files that were actually modified, not the ones that were read or referenced.
