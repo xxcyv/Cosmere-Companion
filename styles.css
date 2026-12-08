@@ -99,15 +99,15 @@
   --accent-shadow: rgba(255, 138, 92, 0.25);
   --error: #ff8f8f;
 
-  --band-0: rgba(145, 120, 196, 0.34);
-  --band-1: rgba(80, 150, 230, 0.32);
-  --band-2: rgba(230, 168, 70, 0.3);
-  --band-3: rgba(90, 175, 90, 0.32);
-  --band-4: rgba(70, 165, 140, 0.32);
-  --band-5: rgba(160, 190, 80, 0.3);
-  --band-6: rgba(225, 125, 70, 0.32);
-  --band-7: rgba(150, 130, 220, 0.32);
-  --band-fallback: rgba(160, 160, 160, 0.2);
+  --band-0: rgba(165, 130, 240, 0.2);
+  --band-1: rgba(70, 190, 235, 0.18);
+  --band-2: rgba(240, 130, 160, 0.17);
+  --band-3: rgba(150, 220, 146, 0.18);
+  --band-4: rgba(130, 205, 185, 0.18);
+  --band-5: rgba(195, 222, 140, 0.17);
+  --band-6: rgba(250, 182, 135, 0.18);
+  --band-7: rgba(190, 178, 245, 0.18);
+  --band-fallback: rgba(180, 180, 180, 0.12);
 }
 
 /* Global reset and page background. */
