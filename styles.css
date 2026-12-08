@@ -20,8 +20,10 @@
   --series-col-w: 92px;
   --setting-col-w: 98px;
   --label-w: calc(var(--series-col-w) + var(--setting-col-w));
+  --box-pad-y: 0.45rem;
+  --book-font: 0.86rem;
+  --book-meta-font: 0.72rem;
 
-  color-scheme: light;
   --glow-1: rgba(200, 87, 42, 0.14);
   --glow-2: rgba(57, 122, 95, 0.16);
   --border: #d6d2c9;
@@ -174,6 +176,59 @@ body {
 .theme-toggle .theme-icon {
   width: 1.2rem;
   height: 1.2rem;
+}
+
+/* Three-part zoom pill: "-" button, static label, "+" button. */
+.zoom-control {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.zoom-step,
+.zoom-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+
+.zoom-label {
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  color: var(--muted);
+  cursor: default;
+  user-select: none;
+}
+
+.zoom-step {
+  min-width: 2.4rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom-step:hover:not(:disabled) {
+  background: var(--button-hover-bg);
+}
+
+.zoom-step:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--focus-ring);
+}
+
+.zoom-step:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 /* Show only the icon for the opposite mode: moon in light mode, sun in dark mode. */
@@ -498,9 +553,9 @@ body.is-panning {
   border: 1px solid var(--book-border);
   background: var(--book-bg);
   color: var(--book-ink);
-  font-size: 0.86rem;
+  font-size: var(--book-font);
   text-align: center;
-  padding: 0.45rem;
+  padding: var(--box-pad-y) 0.45rem;
   cursor: pointer;
   transition: transform 120ms ease, opacity 140ms ease, box-shadow 120ms ease;
   box-shadow: 0 1px 0 var(--book-shadow);
@@ -538,7 +593,7 @@ body.is-panning {
 .book .meta {
   display: block;
   line-height: 1.1;
-  font-size: 0.72rem;
+  font-size: var(--book-meta-font);
   color: var(--book-muted);
 }
 
@@ -590,6 +645,7 @@ body.is-panning {
     --series-col-w: 72px;
     --setting-col-w: 78px;
     --label-w: calc(var(--series-col-w) + var(--setting-col-w));
+    --book-font: 0.79rem;
   }
 
   .topbar-row {
@@ -605,15 +661,60 @@ body.is-panning {
     font-size: 0.76rem;
   }
 
-  .book {
-    font-size: 0.79rem;
-  }
-
   .legend {
     padding-top: 0;
   }
 
   .legend-block {
     width: 100%;
+  }
+}
+
+/*
+ * Zoom levels set via data-zoom on <html> (see applyZoom() in app.js). Level 3 is the default
+ * sizing above. Lower levels shrink gaps the most and fonts only slightly to stay readable.
+ * Box heights are chosen so two-line titles plus the format line still fit.
+ */
+:root[data-zoom="2"] {
+  --box-w: 158px;
+  --box-h: 56px;
+  --box-h-expanded: 86px;
+  --col-gap: 56px;
+  --row-gap: 22px;
+  --box-pad-y: 0.3rem;
+  --book-font: 0.8rem;
+  --book-meta-font: 0.68rem;
+}
+
+:root[data-zoom="1"] {
+  --box-w: 146px;
+  --box-h: 52px;
+  --box-h-expanded: 80px;
+  --col-gap: 40px;
+  --row-gap: 16px;
+  --box-pad-y: 0.28rem;
+  --book-font: 0.74rem;
+  --book-meta-font: 0.64rem;
+}
+
+@media (max-width: 900px) {
+  :root[data-zoom="2"] {
+    --box-w: 138px;
+    --box-h: 54px;
+    --box-h-expanded: 88px;
+    --col-gap: 32px;
+    --row-gap: 18px;
+    --book-font: 0.75rem;
+    --book-meta-font: 0.66rem;
+  }
+
+  :root[data-zoom="1"] {
+    --box-w: 130px;
+    --box-h: 50px;
+    --box-h-expanded: 82px;
+    --col-gap: 24px;
+    --row-gap: 14px;
+    --book-font: 0.71rem;
+    --book-meta-font: 0.62rem;
   }
 }

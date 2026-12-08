@@ -10,9 +10,18 @@ const bookModeFilter = document.getElementById("filter-book-mode");
 const clearFocusBtn = document.getElementById("clear-focus");
 const germanModeToggle = document.getElementById("german-mode");
 const themeToggle = document.getElementById("theme-mode");
+const zoomControl = document.getElementById("zoom-control");
+const zoomOutBtn = document.getElementById("zoom-out");
+const zoomInBtn = document.getElementById("zoom-in");
 // localStorage keys for persisted preferences.
 const THEME_STORAGE_KEY = "cosmere-companion-theme";
 const LANGUAGE_STORAGE_KEY = "cosmere-companion-language";
+const ZOOM_STORAGE_KEY = "cosmere-companion-zoom";
+// Zoom levels 1 (most zoomed out) to 3 (most zoomed in); level 3 is the original sizing.
+// The matching sizes live in styles.css under :root[data-zoom="..."].
+const ZOOM_LEVEL_MIN = 1;
+const ZOOM_LEVEL_MAX = 3;
+const ZOOM_LEVEL_DEFAULT = 3;
 // Elements that must keep their own pointer behavior and never start a drag-pan.
 const INTERACTIVE_ELEMENTS_SELECTOR = "button, input, select, textarea";
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -63,6 +72,7 @@ const uiRefs = {
   legendCopyText: document.getElementById("legend-copy-text"),
   legendPanTitle: document.getElementById("legend-pan-title"),
   legendPanText: document.getElementById("legend-pan-text"),
+  zoomLabel: document.getElementById("zoom-label"),
   filterLinkLabel: document.getElementById("filter-link-label"),
   filterLinkAll: document.getElementById("filter-link-all"),
   filterLinkRequired: document.getElementById("filter-link-required"),
@@ -94,6 +104,7 @@ const TEXT_BINDINGS = [
   [uiRefs.legendCopyText, "copyText"],
   [uiRefs.legendPanTitle, "panTitle"],
   [uiRefs.legendPanText, "panText"],
+  [uiRefs.zoomLabel, "zoomLabel"],
   [uiRefs.filterLinkLabel, "filterLinkLabel"],
   [uiRefs.filterLinkAll, "filterLinkAll"],
   [uiRefs.filterLinkRequired, "filterLinkRequired"],
@@ -118,6 +129,7 @@ const state = {
   bookMode: BOOK_MODE_ALL,
   isGerman: readStorage(LANGUAGE_STORAGE_KEY) === "de",
   isDark: readStorage(THEME_STORAGE_KEY) === "dark",
+  zoomLevel: parseZoomLevel(readStorage(ZOOM_STORAGE_KEY)),
 };
 
 // Tracks books selected via right-click for next-read filtering.
@@ -133,6 +145,9 @@ const copy = {
     germanModeLabel: "Switch to German",
     darkModeLabel: "Switch to dark mode",
     lightModeLabel: "Switch to light mode",
+    zoomLabel: "Zoom",
+    zoomOutLabel: "Zoom out",
+    zoomInLabel: "Zoom in",
     legendLineStylesTitle: "Line Styles and Meaning",
     requiredLabel: "Required:",
     requiredText: "Must read to understand the story.",
@@ -195,6 +210,9 @@ const copy = {
     germanModeLabel: "Zu Englisch wechseln",
     darkModeLabel: "Zum dunklen Modus wechseln",
     lightModeLabel: "Zum hellen Modus wechseln",
+    zoomLabel: "Zoom",
+    zoomOutLabel: "Verkleinern",
+    zoomInLabel: "Vergrößern",
     legendLineStylesTitle: "Linienstile und Bedeutung",
     requiredLabel: "Pflicht:",
     requiredText: "Muss gelesen werden, um die Geschichte zu verstehen.",
@@ -290,8 +308,48 @@ function applyTheme() {
   themeToggle.title = label;
 }
 
-// Apply the stored theme immediately, then start the app.
+function parseZoomLevel(value) {
+  // Accepts only a stored integer within the supported range; anything else falls back to the default.
+  const level = Number.parseInt(value, 10);
+  return level >= ZOOM_LEVEL_MIN && level <= ZOOM_LEVEL_MAX ? level : ZOOM_LEVEL_DEFAULT;
+}
+
+function applyZoom() {
+  // Sets the zoom level for the CSS size variables and updates the localized labels and disabled states of the buttons.
+  const text = getCopy();
+  document.documentElement.dataset.zoom = String(state.zoomLevel);
+  zoomControl.setAttribute("aria-label", text.zoomLabel);
+  zoomOutBtn.setAttribute("aria-label", text.zoomOutLabel);
+  zoomOutBtn.title = text.zoomOutLabel;
+  zoomOutBtn.disabled = state.zoomLevel <= ZOOM_LEVEL_MIN;
+  zoomInBtn.setAttribute("aria-label", text.zoomInLabel);
+  zoomInBtn.title = text.zoomInLabel;
+  zoomInBtn.disabled = state.zoomLevel >= ZOOM_LEVEL_MAX;
+}
+
+function changeZoom(graph, delta) {
+  // Moves one zoom level, persists it and re-renders the board while keeping the viewed area in place.
+  const level = Math.min(ZOOM_LEVEL_MAX, Math.max(ZOOM_LEVEL_MIN, state.zoomLevel + delta));
+  if (level === state.zoomLevel) {
+    return;
+  }
+
+  const scrollXRatio = board.scrollWidth > 0 ? board.scrollLeft / board.scrollWidth : 0;
+  const scrollYRatio = board.scrollHeight > 0 ? board.scrollTop / board.scrollHeight : 0;
+
+  state.zoomLevel = level;
+  applyZoom();
+  writeStorage(ZOOM_STORAGE_KEY, String(level));
+  render(graph);
+
+  board.scrollLeft = scrollXRatio * board.scrollWidth;
+  board.scrollTop = scrollYRatio * board.scrollHeight;
+  redrawEdges(graph);
+}
+
+// Apply the stored theme and zoom immediately, then start the app.
 applyTheme();
+applyZoom();
 
 init();
 
@@ -334,6 +392,9 @@ async function init() {
       applyTheme();
       writeStorage(THEME_STORAGE_KEY, state.isDark ? "dark" : "light");
     });
+
+    zoomOutBtn.addEventListener("click", () => changeZoom(graph, -1));
+    zoomInBtn.addEventListener("click", () => changeZoom(graph, 1));
 
     // Arrow coordinates come from measured element rects, so they must be recomputed on resize.
     window.addEventListener("resize", () => redrawEdges(graph));
@@ -477,6 +538,7 @@ function applyLanguage(graph) {
   germanModeToggle.setAttribute("aria-label", text.germanModeLabel);
   germanModeToggle.title = text.germanModeLabel;
   applyTheme();
+  applyZoom();
 
   for (const [element, key] of TEXT_BINDINGS) {
     if (element) {

@@ -21,6 +21,12 @@
           <p id="app-subtitle">Which book should you read next?</p>
         </div>
         <div class="topbar-actions">
+          <!-- Three-part zoom control: "-" and "+" are buttons, the middle label is static text. -->
+          <div class="zoom-control" role="group" id="zoom-control" aria-label="Zoom">
+            <button type="button" class="zoom-step" id="zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+            <span class="zoom-label" id="zoom-label">Zoom</span>
+            <button type="button" class="zoom-step" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          </div>
           <button type="button" class="theme-toggle" id="theme-mode" aria-label="Switch to dark mode" title="Switch to dark mode">
             <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor" />
