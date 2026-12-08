@@ -22,5 +22,6 @@ These rules apply to every code edit in this repository.
 
 ## Chat
 
-- At the end of every response to a prompt, add a short list of all files that were changed in that response.
+- At the end of every response to a prompt, add "Files changed: " followed by a short comma-separated list of all files that were changed in that response.
+- Each entry in the list should link to the respective file.
 - Include only the files that were actually modified, not the ones that were read or referenced.
