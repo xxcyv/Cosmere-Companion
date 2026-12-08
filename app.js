@@ -147,6 +147,7 @@ const copy = {
     lightModeLabel: "Switch to light mode",
     zoomLabel: "Zoom",
     zoomLevelLabel: "Zoom level",
+    zoomLevelOf: "of",
     zoomOutLabel: "Zoom out",
     zoomInLabel: "Zoom in",
     legendLineStylesTitle: "Line Styles and Meaning",
@@ -213,6 +214,7 @@ const copy = {
     lightModeLabel: "Zum hellen Modus wechseln",
     zoomLabel: "Zoom",
     zoomLevelLabel: "Zoomstufe",
+    zoomLevelOf: "von",
     zoomOutLabel: "Verkleinern",
     zoomInLabel: "Vergrößern",
     legendLineStylesTitle: "Linienstile und Bedeutung",
@@ -322,7 +324,7 @@ function applyZoom() {
   document.documentElement.dataset.zoom = String(state.zoomLevel);
   zoomControl.setAttribute("aria-label", text.zoomLabel);
   // Tooltip of the middle label shows the current level out of the available levels.
-  uiRefs.zoomLabel.title = `${text.zoomLevelLabel}: ${state.zoomLevel} of ${ZOOM_LEVEL_MAX}`;
+  uiRefs.zoomLabel.title = `${text.zoomLevelLabel}: ${state.zoomLevel} ${text.zoomLevelOf} ${ZOOM_LEVEL_MAX}`;
   zoomOutBtn.setAttribute("aria-label", text.zoomOutLabel);
   zoomOutBtn.title = text.zoomOutLabel;
   zoomOutBtn.disabled = state.zoomLevel <= ZOOM_LEVEL_MIN;
