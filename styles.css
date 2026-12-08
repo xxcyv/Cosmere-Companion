@@ -154,6 +154,11 @@ body {
   gap: 0.5rem;
 }
 
+/* Keep all header controls at their natural size; they never grow or shrink. */
+.topbar-actions > * {
+  flex: none;
+}
+
 .language-toggle,
 .theme-toggle {
   display: inline-flex;
@@ -651,10 +656,6 @@ body.is-panning {
   .topbar-row {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .topbar-actions .language-toggle {
-    flex: 1;
   }
 
   .row-band .row-label {
