@@ -22,6 +22,13 @@ These rules apply to every code edit in this repository.
 
 ## Chat
 
+### File links
+
+- The workspace path contains spaces (`VS Code Repositories`), so always wrap every file or folder link target in angle brackets, e.g. `[app.js](<C:/VS Code Repositories/Cosmere-Companion-main/app.js>)`. This applies to every link in every response.
+- Use forward slashes in link targets, and never leave a target with spaces unwrapped.
+
+### Changelog
+
 - At the end of every response to a prompt, add "Files changed: " followed by a short comma-separated list of all files that were changed in that response.
 - Each entry in the list should link to the respective file.
 - Include only the files that were actually modified, not the ones that were read or referenced.
