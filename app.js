@@ -17,10 +17,10 @@ const zoomInBtn = document.getElementById("zoom-in");
 const THEME_STORAGE_KEY = "cosmere-companion-theme";
 const LANGUAGE_STORAGE_KEY = "cosmere-companion-language";
 const ZOOM_STORAGE_KEY = "cosmere-companion-zoom";
-// Zoom levels 1 (most zoomed out) to 3 (most zoomed in); level 3 is the original sizing.
+// Zoom levels 1 (most zoomed out) to 4 (most zoomed in); level 4 is the base sizing, level 3 the default.
 // The matching sizes live in styles.css under :root[data-zoom="..."].
 const ZOOM_LEVEL_MIN = 1;
-const ZOOM_LEVEL_MAX = 3;
+const ZOOM_LEVEL_MAX = 4;
 const ZOOM_LEVEL_DEFAULT = 3;
 // Elements that must keep their own pointer behavior and never start a drag-pan.
 const INTERACTIVE_ELEMENTS_SELECTOR = "button, input, select, textarea";

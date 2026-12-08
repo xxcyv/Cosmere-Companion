@@ -671,11 +671,11 @@ body.is-panning {
 }
 
 /*
- * Zoom levels set via data-zoom on <html> (see applyZoom() in app.js). Level 3 is the default
- * sizing above. Lower levels shrink gaps the most and fonts only slightly to stay readable.
- * Box heights are chosen so two-line titles plus the format line still fit.
+ * Zoom levels set via data-zoom on <html> (see applyZoom() in app.js). Level 4 is the base
+ * sizing above and level 3 is the default. Lower levels shrink gaps the most and fonts only
+ * slightly to stay readable. Box heights are chosen so the titles plus the format line still fit.
  */
-:root[data-zoom="2"] {
+:root[data-zoom="3"] {
   --box-w: 158px;
   --box-h: 56px;
   --box-h-expanded: 86px;
@@ -686,7 +686,7 @@ body.is-panning {
   --book-meta-font: 0.68rem;
 }
 
-:root[data-zoom="1"] {
+:root[data-zoom="2"] {
   --box-w: 146px;
   --box-h: 52px;
   --box-h-expanded: 80px;
@@ -697,10 +697,21 @@ body.is-panning {
   --book-meta-font: 0.64rem;
 }
 
+:root[data-zoom="1"] {
+  --box-w: 136px;
+  --box-h: 50px;
+  --box-h-expanded: 76px;
+  --col-gap: 28px;
+  --row-gap: 12px;
+  --box-pad-y: 0.25rem;
+  --book-font: 0.7rem;
+  --book-meta-font: 0.61rem;
+}
+
 @media (max-width: 900px) {
-  :root[data-zoom="2"] {
+  :root[data-zoom="3"] {
     --box-w: 138px;
-    --box-h: 54px;
+    --box-h: 58px;
     --box-h-expanded: 88px;
     --col-gap: 32px;
     --row-gap: 18px;
@@ -708,13 +719,23 @@ body.is-panning {
     --book-meta-font: 0.66rem;
   }
 
-  :root[data-zoom="1"] {
+  :root[data-zoom="2"] {
     --box-w: 130px;
-    --box-h: 50px;
+    --box-h: 54px;
     --box-h-expanded: 82px;
     --col-gap: 24px;
     --row-gap: 14px;
     --book-font: 0.71rem;
     --book-meta-font: 0.62rem;
+  }
+
+  :root[data-zoom="1"] {
+    --box-w: 122px;
+    --box-h: 52px;
+    --box-h-expanded: 76px;
+    --col-gap: 18px;
+    --row-gap: 10px;
+    --book-font: 0.68rem;
+    --book-meta-font: 0.6rem;
   }
 }
