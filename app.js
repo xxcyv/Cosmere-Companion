@@ -962,7 +962,8 @@ function render(graph) {
   const rowSlotHeights = buildRowSlotHeights(graph, slotHeight, expandedSlotHeight);
 
   board.style.gridTemplateRows = rowSlotHeights.map((height) => `${height}px`).join(" ");
-  board.style.gridTemplateColumns = `var(--label-w) repeat(${graph.widthCols}, ${colWidth}px)`;
+  // The trailing flexible column absorbs spare width so the row bands always span the whole board.
+  board.style.gridTemplateColumns = `var(--label-w) repeat(${graph.widthCols}, ${colWidth}px) minmax(0, 1fr)`;
 
   board.replaceChildren();
 
